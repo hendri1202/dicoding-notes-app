@@ -24,7 +24,6 @@ class NoteForm extends HTMLElement {
     const hTitle = this.querySelector('#h-title');
     const hBody = this.querySelector('#h-body');
 
-    // validasi realtime saat user ngetik
     inpTitle.addEventListener('input', () => {
       if (!inpTitle.value.trim()) {
         hTitle.textContent = 'Judul tidak boleh kosong';
@@ -66,18 +65,12 @@ class NoteForm extends HTMLElement {
 
       if (!valid) return;
 
-      const note = {
-        id: `notes-${Date.now()}`,
-        title,
-        body,
-        createdAt: new Date().toISOString(),
-        archived: false,
-      };
-
-      this.dispatchEvent(new CustomEvent('note-add', {
-        bubbles: true,
-        detail: { note },
-      }));
+      this.dispatchEvent(
+        new CustomEvent('note-add', {
+          bubbles: true,
+          detail: { title, body },
+        })
+      );
 
       form.reset();
       hTitle.textContent = '';
