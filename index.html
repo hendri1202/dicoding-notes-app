@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes App</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+  <app-bar app-title="Notes App"></app-bar>
+
+  <div class="wrap">
+    <aside class="panel">
+      <h2 class="panel-ttl">Tambah Catatan</h2>
+      <note-form></note-form>
+    </aside>
+
+    <main class="content">
+      <div class="content-head">
+        <h2 class="sec-ttl">Catatan Saya</h2>
+        <span class="badge" id="noteCount">0</span>
+      </div>
+      <div class="board" id="notesList"></div>
+    </main>
+  </div>
+
+  <script src="src/data/notes-data.js"></script>
+  <script src="src/components/app-bar.js"></script>
+  <script src="src/components/note-item.js"></script>
+  <script src="src/components/note-form.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>
