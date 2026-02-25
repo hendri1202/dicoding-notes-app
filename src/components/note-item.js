@@ -12,25 +12,27 @@ class NoteItem extends HTMLElement {
   }
 
   _render() {
-    const id = this.getAttribute('note-id');
+    const noteId = this.getAttribute('note-id');
     const title = this.getAttribute('title') || '';
     const body = this.getAttribute('body') || '';
-    const date = this.getAttribute('date') || '';
+    const rawDate = this.getAttribute('date') || '';
     const isArchived = this.getAttribute('archived') === 'true';
 
-    const tanggal = new Date(date).toLocaleDateString('id-ID', {
+    // format tanggal ke bahasa indonesia
+    const formattedDate = new Date(rawDate).toLocaleDateString('id-ID', {
       day: 'numeric',
       month: 'short',
       year: 'numeric',
     });
 
+    const archBtnText = isArchived ? '↩ Aktifkan' : '📥 Arsip';
+    const archBtnLabel = isArchived ? 'Batalkan Arsip' : 'Arsipkan';
+
     this.innerHTML = `
       <div class="card-top">
-        <span class="tag">${tanggal}</span>
+        <span class="tag">${formattedDate}</span>
         <div class="card-actions">
-          <button class="arch-btn" aria-label="${isArchived ? 'Batalkan Arsip' : 'Arsipkan'}">
-            ${isArchived ? '↩ Aktifkan' : '📥 Arsip'}
-          </button>
+          <button class="arch-btn" aria-label="${archBtnLabel}">${archBtnText}</button>
           <button class="del-btn" aria-label="Hapus">Hapus</button>
         </div>
       </div>
@@ -38,23 +40,21 @@ class NoteItem extends HTMLElement {
       <p class="card-body">${body}</p>
     `;
 
+    // tombol hapus
     this.querySelector('.del-btn').addEventListener('click', () => {
-      this.dispatchEvent(
-        new CustomEvent('note-delete', {
-          bubbles: true,
-          detail: { id },
-        })
-      );
+      this.dispatchEvent(new CustomEvent('note-delete', {
+        bubbles: true,
+        detail: { id: noteId },
+      }));
     });
 
+    // tombol arsip / batal arsip
     this.querySelector('.arch-btn').addEventListener('click', () => {
-      const eventName = isArchived ? 'note-unarchive' : 'note-archive';
-      this.dispatchEvent(
-        new CustomEvent(eventName, {
-          bubbles: true,
-          detail: { id },
-        })
-      );
+      const evt = isArchived ? 'note-unarchive' : 'note-archive';
+      this.dispatchEvent(new CustomEvent(evt, {
+        bubbles: true,
+        detail: { id: noteId },
+      }));
     });
   }
 }

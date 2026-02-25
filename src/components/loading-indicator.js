@@ -3,7 +3,7 @@ class LoadingIndicator extends HTMLElement {
     this.innerHTML = `
       <div class="loading-wrap">
         <div class="spinner"></div>
-        <p class="loading-txt">Memuat catatan...</p>
+        <p class="loading-txt">Memuat data...</p>
       </div>
     `;
   }

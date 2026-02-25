@@ -18,52 +18,53 @@ class NoteForm extends HTMLElement {
       </form>
     `;
 
-    const form = this.querySelector('form');
-    const inpTitle = this.querySelector('#f-title');
-    const inpBody = this.querySelector('#f-body');
-    const hTitle = this.querySelector('#h-title');
-    const hBody = this.querySelector('#h-body');
+    const formEl = this.querySelector('form');
+    const titleInput = this.querySelector('#f-title');
+    const bodyInput = this.querySelector('#f-body');
+    const titleHint = this.querySelector('#h-title');
+    const bodyHint = this.querySelector('#h-body');
 
-    inpTitle.addEventListener('input', () => {
-      if (!inpTitle.value.trim()) {
-        hTitle.textContent = 'Judul tidak boleh kosong';
-        inpTitle.classList.add('invalid');
+    // validasi realtime pas user ngetik judul
+    titleInput.addEventListener('input', () => {
+      if (titleInput.value.trim() === '') {
+        titleHint.textContent = 'Judul tidak boleh kosong';
+        titleInput.classList.add('invalid');
       } else {
-        hTitle.textContent = '';
-        inpTitle.classList.remove('invalid');
+        titleHint.textContent = '';
+        titleInput.classList.remove('invalid');
       }
     });
 
-    inpBody.addEventListener('input', () => {
-      if (!inpBody.value.trim()) {
-        hBody.textContent = 'Isi catatan tidak boleh kosong';
-        inpBody.classList.add('invalid');
+    // validasi realtime pas user ngetik isi
+    bodyInput.addEventListener('input', () => {
+      if (bodyInput.value.trim() === '') {
+        bodyHint.textContent = 'Isi catatan tidak boleh kosong';
+        bodyInput.classList.add('invalid');
       } else {
-        hBody.textContent = '';
-        inpBody.classList.remove('invalid');
+        bodyHint.textContent = '';
+        bodyInput.classList.remove('invalid');
       }
     });
 
-    form.addEventListener('submit', (e) => {
+    formEl.addEventListener('submit', (e) => {
       e.preventDefault();
 
-      const title = inpTitle.value.trim();
-      const body = inpBody.value.trim();
-      let valid = true;
+      const title = titleInput.value.trim();
+      const body = bodyInput.value.trim();
+      let isValid = true;
 
       if (!title) {
-        hTitle.textContent = 'Judul tidak boleh kosong';
-        inpTitle.classList.add('invalid');
-        valid = false;
+        titleHint.textContent = 'Judul tidak boleh kosong';
+        titleInput.classList.add('invalid');
+        isValid = false;
       }
-
       if (!body) {
-        hBody.textContent = 'Isi catatan tidak boleh kosong';
-        inpBody.classList.add('invalid');
-        valid = false;
+        bodyHint.textContent = 'Isi catatan tidak boleh kosong';
+        bodyInput.classList.add('invalid');
+        isValid = false;
       }
 
-      if (!valid) return;
+      if (!isValid) return;
 
       this.dispatchEvent(
         new CustomEvent('note-add', {
@@ -72,11 +73,12 @@ class NoteForm extends HTMLElement {
         })
       );
 
-      form.reset();
-      hTitle.textContent = '';
-      hBody.textContent = '';
-      inpTitle.classList.remove('invalid');
-      inpBody.classList.remove('invalid');
+      // reset form setelah submit
+      formEl.reset();
+      titleHint.textContent = '';
+      bodyHint.textContent = '';
+      titleInput.classList.remove('invalid');
+      bodyInput.classList.remove('invalid');
     });
   }
 }

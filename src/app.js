@@ -11,44 +11,41 @@ import {
 let currentTab = 'active';
 
 const board = document.getElementById('notesList');
-const count = document.getElementById('noteCount');
-const loader = document.getElementById('loader');
+const noteCount = document.getElementById('noteCount');
+const loadingEl = document.getElementById('loader');
 
-function showLoader() {
-  loader.removeAttribute('hidden');
+function showLoading() {
+  loadingEl.removeAttribute('hidden');
 }
 
-function hideLoader() {
-  loader.setAttribute('hidden', '');
-}
-
-function showError(msg) {
-  alert(`Terjadi kesalahan: ${msg}`);
+function hideLoading() {
+  loadingEl.setAttribute('hidden', '');
 }
 
 function renderNotes(notes) {
   board.innerHTML = '';
-  count.textContent = notes.length;
+  noteCount.textContent = notes.length;
 
   if (notes.length === 0) {
     board.innerHTML = '<p class="empty">Belum ada catatan di sini.</p>';
     return;
   }
 
-  const items = [];
-  notes.forEach((n) => {
+  const cards = [];
+
+  notes.forEach(function (note) {
     const el = document.createElement('note-item');
-    el.setAttribute('note-id', n.id);
-    el.setAttribute('title', n.title);
-    el.setAttribute('body', n.body);
-    el.setAttribute('date', n.createdAt);
-    el.setAttribute('archived', n.archived);
+    el.setAttribute('note-id', note.id);
+    el.setAttribute('title', note.title);
+    el.setAttribute('body', note.body);
+    el.setAttribute('date', note.createdAt);
+    el.setAttribute('archived', note.archived);
     board.appendChild(el);
-    items.push(el);
+    cards.push(el);
   });
 
-  // animasi kartu masuk dengan GSAP stagger
-  gsap.from(items, {
+  // animasi stagger biar lebih smooth
+  gsap.from(cards, {
     opacity: 0,
     y: 24,
     duration: 0.45,
@@ -58,43 +55,50 @@ function renderNotes(notes) {
 }
 
 async function loadNotes() {
-  showLoader();
+  showLoading();
+
   try {
-    const notes =
-      currentTab === 'active' ? await getNotes() : await getArchivedNotes();
+    let notes;
+    if (currentTab === 'active') {
+      notes = await getNotes();
+    } else {
+      notes = await getArchivedNotes();
+    }
     renderNotes(notes);
-  } catch (err) {
-    showError(err.message);
+  } catch (error) {
+    alert('Gagal memuat catatan: ' + error.message);
   } finally {
-    hideLoader();
+    hideLoading();
   }
 }
 
-document.addEventListener('tab-change', (e) => {
+// handle perpindahan tab
+document.addEventListener('tab-change', function (e) {
   currentTab = e.detail.tab;
   loadNotes();
 });
 
-document.addEventListener('note-add', async (e) => {
-  const { title, body } = e.detail;
-  showLoader();
+// handle tambah catatan baru
+document.addEventListener('note-add', async function (e) {
+  showLoading();
   try {
-    await addNote(title, body);
+    await addNote(e.detail.title, e.detail.body);
     await loadNotes();
-  } catch (err) {
-    showError(err.message);
+  } catch (error) {
+    alert('Gagal menambah catatan: ' + error.message);
   } finally {
-    hideLoader();
+    hideLoading();
   }
 });
 
-document.addEventListener('note-delete', async (e) => {
-  const { id } = e.detail;
-  const el = board.querySelector(`[note-id="${id}"]`);
+// handle hapus catatan
+document.addEventListener('note-delete', async function (e) {
+  const noteId = e.detail.id;
+  const targetCard = board.querySelector(`[note-id="${noteId}"]`);
 
-  // animasi kartu keluar sebelum dihapus
-  if (el) {
-    await gsap.to(el, {
+  // animasi keluar dulu sebelum dihapus
+  if (targetCard) {
+    await gsap.to(targetCard, {
       opacity: 0,
       scale: 0.88,
       duration: 0.28,
@@ -102,41 +106,42 @@ document.addEventListener('note-delete', async (e) => {
     });
   }
 
-  showLoader();
+  showLoading();
   try {
-    await deleteNote(id);
+    await deleteNote(noteId);
     await loadNotes();
-  } catch (err) {
-    showError(err.message);
+  } catch (error) {
+    alert('Gagal menghapus catatan: ' + error.message);
   } finally {
-    hideLoader();
+    hideLoading();
   }
 });
 
-document.addEventListener('note-archive', async (e) => {
-  const { id } = e.detail;
-  showLoader();
+// handle arsipkan catatan
+document.addEventListener('note-archive', async function (e) {
+  showLoading();
   try {
-    await archiveNote(id);
+    await archiveNote(e.detail.id);
     await loadNotes();
   } catch (err) {
-    showError(err.message);
+    alert('Gagal mengarsipkan: ' + err.message);
   } finally {
-    hideLoader();
+    hideLoading();
   }
 });
 
-document.addEventListener('note-unarchive', async (e) => {
-  const { id } = e.detail;
-  showLoader();
+// handle batal arsip
+document.addEventListener('note-unarchive', async function (e) {
+  showLoading();
   try {
-    await unarchiveNote(id);
+    await unarchiveNote(e.detail.id);
     await loadNotes();
   } catch (err) {
-    showError(err.message);
+    alert('Gagal membatalkan arsip: ' + err.message);
   } finally {
-    hideLoader();
+    hideLoading();
   }
 });
 
+// muat catatan saat pertama kali buka
 loadNotes();
